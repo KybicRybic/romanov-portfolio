@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ivan Romanov — Portfolio</title>
+<link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+<button class="theme-toggle">◐</button>
+
+
+<div class="cursor"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1 class="reveal">Ivan Romanov</h1>
+    <p class="reveal delay">Designer · Visual · Digital</p>
+  </div>
+</header>
+
+<section class="works">
+  <div class="work-grid">
+    <a href="projects/project1.html" class="work reveal">
+      <img src="assets/images/image_1.jpg">
+      <span>Горжилобмен</span>
+    </a>
+    <a href="projects/project2.html" class="work reveal">
+      <img src="assets/images/image_4.jpg">
+      <span>Дизайн упаковки для лимонадов «ВкусВилл»</span>
+    </a>
+    <a href="projects/project3.html" class="work reveal">
+      <img src="assets/images/image_2.jpg">
+      <span>Дизайн — на экранах Нижнего Новгорода!</span>
+    </a>
+  </div>
+</section>
+
+<section class="contact reveal">
+  <h2>Let’s work together</h2>
+  <a href="mailto:romanovivan.ru@gmail.com">romanovivan.ru@gmail.com</a>
+  <a href="https://t.me/ivanromanov2003" target="_blank">@ivanromanov2003</a>
+</section>
+
+<script src="scripts/script.js"></script>
+
+<!-- ===== MINI GAME (INLINE, CLEAN) ===== -->
+<style>
+#miniGame{position:fixed;bottom:20px;right:20px;z-index:9999}
+#miniGame button{cursor:pointer}
+#mgToggle{width:56px;height:56px;border-radius:50%;font-size:26px}
+#mgWindow{display:none;background:#000;padding:8px;border-radius:10px;position:absolute;right:70px;bottom:0;width:320px}
+#mgCanvas{background:#111;border-radius:6px}
+#mgUI{display:flex;gap:6px;margin-top:6px}
+#mgUI button{flex:1}
+#mgCustom{display:none;color:#fff;font-size:11px;margin-top:6px}
+.mgColor{width:16px;height:16px;border-radius:50%;border:none}
+</style>
+
+<div id="miniGame">
+  <button id="mgToggle">🎮</button>
+  <div id="mgWindow">
+    <canvas id="mgCanvas" width="320" height="200"></canvas>
+    <div id="mgUI">
+      <button id="mgRetry">RETRY</button>
+      <button id="mgCustomBtn">CUSTOM</button>
+    </div>
+    <div id="mgCustom">
+      <div>
+        Color:
+        <button class="mgColor" data-c="#f44" style="background:#f44"></button>
+        <button class="mgColor" data-c="#4f4" style="background:#4f4"></button>
+        <button class="mgColor" data-c="#44f" style="background:#44f"></button>
+      </div>
+      <div>
+        Shape:
+        <button data-s="square">■</button>
+        <button data-s="circle">●</button>
+        <button data-s="triangle">▲</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const win=$('mgWindow'),c=$('mgCanvas'),ctx=c.getContext('2d');
+let y,v,speed,score,alive,obs=[],anim;
+let color=localStorage.mgColor||'#fff';
+let shape=localStorage.mgShape||'square';
+let best=localStorage.mgBest||0;
+
+function reset(){
+ y=140;v=0;speed=4;score=0;alive=true;obs=[];
+ $('mgRetry').style.display='none'; $('mgCustomBtn').style.display='none';
+}
+function spawn(){
+ obs.push({x:360,w:20,h:30});
+}
+function drawPlayer(){
+ ctx.fillStyle=color;
+ if(shape==='square')ctx.fillRect(50,y,20,20);
+ if(shape==='circle'){ctx.beginPath();ctx.arc(60,y+10,10,0,6.28);ctx.fill();}
+ if(shape==='triangle'){ctx.beginPath();ctx.moveTo(50,y+20);ctx.lineTo(60,y);ctx.lineTo(70,y+20);ctx.fill();}
+}
+function loop(){
+ ctx.clearRect(0,0,320,200);
+ v+=0.6;y+=v;if(y>140){y=140;v=0;}
+ speed+=0.002;score+=0.05;
+ if(obs.length===0 && Math.random()<0.015) spawn();
+ obs.forEach(o=>o.x-=speed);
+ obs=obs.filter(o=>o.x>-40);
+ drawPlayer();
+ ctx.fillStyle='#f55';
+ obs.forEach(o=>{
+  ctx.fillRect(o.x,160-o.h,o.w,o.h);
+  if(50<o.x+o.w&&70>o.x&&y<160&&y+20>160-o.h){
+    alive=false;
+    best=Math.max(best,score|0);
+    localStorage.mgBest=best;
+    $('mgRetry').style.display='block'; $('mgCustomBtn').style.display='block';
+  }
+ });
+ ctx.fillStyle='#0f0';ctx.font='12px monospace';
+ ctx.fillText('Score:'+(score|0),8,16);
+ ctx.fillText('Best:'+best,8,30);
+ if(alive)anim=requestAnimationFrame(loop);
+}
+$('mgToggle').onclick=()=>{
+ if(win.style.display==='block'){cancelAnimationFrame(anim);win.style.display='none';}
+ else{reset();win.style.display='block';loop();}
+};
+$('mgRetry').onclick=()=>{reset();loop();};
+$('mgCustomBtn').onclick=()=>{
+ $('mgCustom').style.display=$('mgCustom').style.display==='block'?'none':'block';
+};
+document.addEventListener('keydown',()=>alive&&(v=-8));
+c.onclick=()=>alive&&(v=-8);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+ color=b.dataset.c;localStorage.mgColor=color;
+});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+ shape=b.dataset.s;localStorage.mgShape=shape;
+});
+})();
+</script>
+<!-- ===== END MINI GAME ===== -->
+
+</body>
+</html>
